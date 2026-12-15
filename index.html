@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PulseGuard AI</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:hsl(222,47%,7%);--glass:rgba(15,23,42,.55);--line:rgba(255,255,255,.09);--tx:#e6edf7;--mut:#8da0b8;--pri:#00f2fe;--sec:#3b82f6;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b;--inp:rgba(255,255,255,.05)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:hsl(215,35%,94%);--glass:rgba(255,255,255,.7);--line:rgba(15,23,42,.12);--tx:#0f1b2d;--mut:#51637a;--pri:#0891b2;--sec:#2563eb;--inp:rgba(15,23,42,.05)}}
+:root[data-theme="light"]{--bg:hsl(215,35%,94%);--glass:rgba(255,255,255,.7);--line:rgba(15,23,42,.12);--tx:#0f1b2d;--mut:#51637a;--pri:#0891b2;--sec:#2563eb;--inp:rgba(15,23,42,.05)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(600px 400px at 10% 0,rgba(0,242,254,.12),transparent),radial-gradient(600px 400px at 100% 100%,rgba(59,130,246,.14),transparent);background-attachment:fixed}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+.brand{font:700 26px Outfit,sans-serif}.brand b{color:var(--pri)}
+.mut{color:var(--mut);font-size:13px}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;background:var(--inp);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
+select option{color:#000}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.btn{background:linear-gradient(90deg,var(--pri),var(--sec));color:#04121f;font-weight:600;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;width:100%;margin-top:16px}
+.ghost{background:var(--inp);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;font-size:13px}
+.ghost.on{border-color:var(--pri);color:var(--pri)}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+header.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.res div{background:var(--inp);border-radius:14px;padding:12px}
+.res b{display:block;font:700 22px Outfit,sans-serif}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:600;font-size:13px}
+.Low{background:rgba(16,185,129,.18);color:var(--ok)}.Moderate{background:rgba(245,158,11,.18);color:var(--warn)}.High{background:rgba(239,68,68,.18);color:var(--bad)}
+.bar{height:8px;border-radius:8px;background:var(--inp);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));transition:width .5s}
+canvas{width:100%;height:170px;background:#050b14;border-radius:14px;border:1px solid var(--line);display:block}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .glass{max-width:640px;width:100%;max-height:85vh;overflow:auto;background:var(--bg)}
+textarea{width:100%;height:200px;background:var(--inp);border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:10px;font:12px monospace}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="auth" class="glass" style="max-width:400px;margin:8vh auto 0">
+  <div class="brand" style="text-align:center">PulseGuard <b>AI</b></div>
+  <p class="mut" style="text-align:center;margin:4px 0 16px">ML-powered cardiovascular monitoring</p>
+  <div class="tabs"><button class="ghost on" id="tLogin" style="flex:1">Sign in</button><button class="ghost" id="tSign" style="flex:1">Create account</button></div>
+  <div id="nameBox" class="hide"><label for="aName">Full name</label><input id="aName" autocomplete="name"></div>
+  <label for="aEmail">Email address</label><input id="aEmail" type="email" autocomplete="email" placeholder="name@gmail.com">
+  <label for="aPass">Password (6+ characters)</label><input id="aPass" type="password" autocomplete="current-password">
+  <div class="err" id="aErr"></div>
+  <button class="btn" id="aGo">Sign in</button>
+  <p class="mut" style="margin-top:14px">Accounts stay in this browser only. Passwords are stored as SHA-256 hashes.</p>
+</section>
+
+<main id="app" class="hide">
+  <header class="top glass">
+    <div><div class="brand">PulseGuard <b>AI</b></div><div class="mut" id="who"></div></div>
+    <div class="tabs" style="margin:0">
+      <button class="ghost on" id="vDiag">Diagnostics</button><button class="ghost" id="vHist">My health history</button>
+      <button class="ghost" id="bInfo">Model info</button><button class="ghost" id="bOut">Log out</button>
+    </div>
+  </header>
+
+  <div id="diag" class="grid">
+    <form class="glass" id="form" onsubmit="return false">
+      <h2 style="font-size:19px">Enter patient vitals</h2>
+      <label for="pName">Patient name</label><input id="pName" placeholder="e.g. Asha">
+      <div class="row"><div><label for="height">Height (cm)</label><input id="height" type="number" placeholder="175"></div>
+      <div><label for="weight">Weight (kg)</label><input id="weight" type="number" placeholder="70"></div>
+      <div><label for="age">Age (years)</label><input id="age" type="number" placeholder="35"></div>
+      <div><label for="bpm">Heart rate (BPM)</label><input id="bpm" type="number" placeholder="72"></div>
+      <div><label for="smoker">Current smoker?</label><select id="smoker"><option value="0">No</option><option value="1">Yes</option></select></div>
+      <div><label for="diab">Diagnosed diabetes?</label><select id="diab"><option value="0">No</option><option value="1">Yes</option></select></div></div>
+      <label for="act">Daily activity</label><select id="act"><option>Sedentary</option><option selected>Moderate</option><option>Active</option></select>
+      <details style="margin-top:12px"><summary class="mut" style="cursor:pointer">Optional lab values (baselines used if blank)</summary>
+        <div class="row"><div><label for="glu">Glucose mg/dL</label><input id="glu" type="number" placeholder="85"></div>
+        <div><label for="sys">Systolic BP mmHg</label><input id="sys" type="number" placeholder="120"></div>
+        <div><label for="chol">Cholesterol mg/dL</label><input id="chol" type="number" placeholder="200"></div>
+        <div><label for="bpm2">BP medication</label><select id="bpmed"><option value="0">No</option><option value="1">Yes</option></select></div></div></details>
+      <div class="err" id="fErr"></div>
+      <button class="btn" id="analyze">Analyze and save patient</button>
+    </form>
+
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="glass" id="result"><h2 style="font-size:19px">Result</h2><p class="mut">Fill in the vitals and select Analyze and save patient to see the 10-year coronary risk level.</p></div>
+      <div class="glass">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="font-size:19px">Live ECG simulator</h2><span class="mut">Pulse state: <b id="rhy" style="color:var(--ok)">Normal sinus</b> &middot; <b id="live">72</b> BPM</span></div>
+        <canvas id="ecg" width="800" height="200" style="margin-top:12px"></canvas>
+        <div class="tabs" style="margin-top:12px;flex-wrap:wrap"><span class="mut" style="align-self:center">Presets</span>
+          <button class="ghost on" data-p="72">Normal (72)</button><button class="ghost" data-p="115">High (115)</button><button class="ghost" data-p="45">Low (45)</button><button class="ghost" data-p="0">Arrhythmia</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hist" class="glass hide" style="margin-top:16px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><input id="q" placeholder="Search by patient name or risk level" style="flex:1;min-width:200px"><button class="ghost" id="exp">Export CSV</button></div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Patient</th><th>Age / BMI</th><th>BPM</th><th>Smoker</th><th>Diabetes</th><th>Risk</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="mut" id="empty">No records yet. Run an analysis on the Diagnostics tab to save one.</p>
+  </div>
+</main>
+</div>
+
+<div id="modal" class="modal hide"><div class="glass"><div id="mBody"></div><button class="btn" id="mClose">Close</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let mem={};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):(mem[k]??d)}catch(e){return mem[k]??d}},
+set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let mode='login',user=null;
+
+/* ---------- auth ---------- */
+function setMode(m){mode=m;$('tLogin').classList.toggle('on',m==='login');$('tSign').classList.toggle('on',m==='sign');$('nameBox').classList.toggle('hide',m==='login');$('aGo').textContent=m==='login'?'Sign in':'Create account';$('aErr').textContent=''}
+$('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
+$('aGo').onclick=async()=>{
+  const email=$('aEmail').value.trim().toLowerCase(),pw=$('aPass').value,name=$('aName').value.trim(),err=$('aErr');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent='Enter a valid email address.';
+  if(pw.length<6)return err.textContent='Password must be at least 6 characters.';
+  const users=store.get('pg_users',{}),h=await sha(pw);
+  if(mode==='sign'){
+    if(!name)return err.textContent='Enter your name.';
+    if(users[email])return err.textContent='This email already has an account. Sign in instead.';
+    users[email]={name,h};store.set('pg_users',users);
+  }else if(!users[email]||users[email].h!==h)return err.textContent='Email or password is incorrect.';
+  user={email,name:users[email].name};store.set('pg_session',user);enter();
+};
+function enter(){$('auth').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=user.name+' · '+user.email;renderRows();startECG()}
+$('bOut').onclick=()=>{store.set('pg_session',null);user=null;stopECG();$('app').classList.add('hide');$('auth').classList.remove('hide');$('aPass').value=''};
+
+/* ---------- views ---------- */
+function view(v){$('diag').classList.toggle('hide',v!=='d');$('hist').classList.toggle('hide',v!=='h');$('vDiag').classList.toggle('on',v==='d');$('vHist').classList.toggle('on',v==='h');if(v==='h')renderRows()}
+$('vDiag').onclick=()=>view('d');$('vHist').onclick=()=>view('h');
+
+/* ---------- prediction ---------- */
+const BASE={glu:85,sys:120,chol:200};
+function mlPredict(f){ // logistic approximation of a Framingham-style model (demo stand-in for heart_model.pkl)
+  const z=-2.2+.06*(f.age-50)+.025*(f.bmi-25)+.008*(f.bpm-72)+.018*(f.sys-120)+.003*(f.chol-200)+.004*(f.glu-85)+.6*f.smoker+.7*f.diab+.3*f.bpmed-.15*f.act;
+  if(!isFinite(z))throw new Error('bad input');
+  const p=1/(1+Math.exp(-z));return{p,level:p<.10?'Low':p<.25?'Moderate':'High'};
+}
+function fallback(f){ // rules-based engine, as in the report
+  let s=0;s+=f.age>60?3:f.age>45?2:0;s+=f.bmi>30?3:f.bmi>25?1:0;s+=(f.bpm>100||f.bpm<50)?2:0;s+=f.smoker?2:0;s+=f.diab?2:0;
+  return{p:null,level:s<4?'Low':s<7?'Moderate':'High'};
+}
+function rhythm(b){return b>100?['Tachycardia','var(--bad)']:b<60?['Bradycardia','var(--sec)']:['Normal sinus','var(--ok)']}
+
+$('analyze').onclick=()=>{
+  const v=id=>parseFloat($(id).value),e=$('fErr');e.textContent='';
+  const h=v('height'),w=v('weight'),age=v('age'),bpm=v('bpm');
+  if(!$('pName').value.trim())return e.textContent='Enter the patient name.';
+  if(!(h>=50&&h<=250))return e.textContent='Height must be between 50 and 250 cm.';
+  if(!(w>=10&&w<=300))return e.textContent='Weight must be between 10 and 300 kg.';
+  if(!(age>=1&&age<=120))return e.textContent='Age must be between 1 and 120.';
+  if(!(bpm>=30&&bpm<=220))return e.textContent='Heart rate must be between 30 and 220 BPM.';
+  const bmi=+(w/((h/100)**2)).toFixed(1);
+  const f={age,bmi,bpm,smoker:+$('smoker').value,diab:+$('diab').value,bpmed:+$('bpmed').value,act:$('act').selectedIndex,
+    glu:v('glu')||BASE.glu,sys:v('sys')||BASE.sys,chol:v('chol')||BASE.chol};
+  let r,src='Voting ensemble (demo approximation)';
+  try{r=mlPredict(f)}catch(x){r=fallback(f);src='Rules-based fallback engine'}
+  const rec={id:Date.now(),at:new Date().toISOString(),user:user.email,name:$('pName').value.trim(),age,bmi,bpm,height:h,weight:w,
+    activity:$('act').value,smoker:f.smoker,diab:f.diab,glu:$('glu').value||'',sys:$('sys').value||'',level:r.level};
+  const all=store.get('pg_records',[]);all.unshift(rec);store.set('pg_records',all);
+  const bmiTag=bmi<18.5?'Underweight':bmi<25?'Healthy':bmi<30?'Overweight':'Obese';
+  const target=[18.5,24.9].map(x=>(x*(h/100)**2).toFixed(1));
+  const[rn,rc]=rhythm(bpm);
+  $('result').innerHTML=`<h2 style="font-size:19px">Result for ${esc(rec.name)}</h2>
+  <div class="res"><div><span class="mut">BMI</span><b>${bmi}</b><span class="mut">${bmiTag}</span></div>
+  <div><span class="mut">Pulse</span><b style="color:${rc}">${bpm}</b><span class="mut">${rn}</span></div>
+  <div><span class="mut">10-year CHD risk</span><b><span class="pill ${r.level}">${r.level}</span></b><span class="mut">${r.p!=null?(r.p*100).toFixed(1)+'% estimated':'rules score only'}</span></div></div>
+  ${r.p!=null?`<div class="bar"><i style="width:${Math.min(100,r.p*250)}%"></i></div>`:''}
+  <p class="mut" style="margin-top:12px">Method: ${src}. Healthy weight range for your height: ${target[0]}–${target[1]} kg. Max heart rate for age: about ${220-age} BPM. This is a screening aid, not a diagnosis. Talk to a doctor about any concern.</p>`;
+  setBpm(bpm);
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- history ---------- */
+const mine=()=>store.get('pg_records',[]).filter(r=>r.user===user.email);
+function renderRows(){
+  const q=$('q').value.toLowerCase(),list=mine().filter(r=>(r.name+' '+r.level).toLowerCase().includes(q));
+  $('rows').innerHTML=list.map(r=>`<tr><td>${new Date(r.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td><td><b>${esc(r.name)}</b></td><td>${r.age}y · ${r.bmi}</td><td>${r.bpm}</td><td>${r.smoker?'Yes':'No'}</td><td>${r.diab?'Yes':'No'}</td><td><span class="pill ${r.level}">${r.level}</span></td><td><button class="ghost" data-del="${r.id}">Delete</button></td></tr>`).join('');
+  $('empty').classList.toggle('hide',list.length>0);
+  $('empty').textContent=mine().length?'No records match your search.':'No records yet. Run an analysis on the Diagnostics tab to save one.';
+}
+$('q').oninput=renderRows;
+$('rows').onclick=e=>{const id=e.target.dataset.del;if(!id)return;
+  if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Confirm delete';return}
+  store.set('pg_records',store.get('pg_records',[]).filter(r=>String(r.id)!==id));renderRows()};
+$('exp').onclick=()=>{
+  const head=['ID','Date','Patient','Age','Height','Weight','BPM','Activity','BMI','Smoker','Diabetes','Glucose','SysBP','ML Risk Level'];
+  const c=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv=[head.join(',')].concat(mine().map(r=>[r.id,r.at,r.name,r.age,r.height,r.weight,r.bpm,r.activity,r.bmi,r.smoker?'Yes':'No',r.diab?'Yes':'No',r.glu,r.sys,r.level].map(c).join(','))).join('\n');
+  modal(`<h2 style="font-size:19px">Export CSV</h2><p class="mut">Select all, copy, and paste into a file named records.csv (Excel opens it).</p><textarea id="csvT" readonly>${esc(csv)}</textarea>`);
+  $('csvT').focus();$('csvT').select();
+};
+
+/* ---------- modal / model info ---------- */
+function modal(h){$('mBody').innerHTML=h;$('modal').classList.remove('hide')}
+$('mClose').onclick=()=>$('modal').classList.add('hide');
+$('bInfo').onclick=()=>{
+  const F=[['male','Demographic','Sex (1 = male)'],['age','Demographic','Age in years'],['education','Demographic','Education level 1–4'],['currentSmoker','Behavioral','Current smoker'],['cigsPerDay','Behavioral','Cigarettes per day'],['BPMeds','Clinical','On BP medication'],['prevalentStroke','Clinical','History of stroke'],['prevalentHyp','Clinical','Hypertensive'],['diabetes','Clinical','Diabetic'],['totChol','Lab','Total cholesterol (mg/dL)'],['sysBP','Vital','Systolic BP (mmHg)'],['diaBP','Vital','Diastolic BP (mmHg)'],['BMI','Anthropometric','Derived from height and weight'],['heartRate','Vital','Resting heart rate (BPM)'],['glucose','Lab','Fasting glucose (mg/dL)']];
+  modal(`<h2 style="font-size:19px">Trained biomarkers and features</h2><p class="mut">The report's model is a soft-voting ensemble (Gradient Boosting 0.6 + Calibrated Random Forest 0.4) trained on the Framingham dataset: 84.15% accuracy, ROC-AUC 0.86 on 848 test records. This web demo runs a lightweight logistic approximation in your browser instead of the saved .pkl model, so its numbers are illustrative only.</p>
+  <div class="tw"><table style="min-width:420px"><tr><th>#</th><th>Feature</th><th>Category</th><th>Description</th></tr>${F.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`);
+};
+
+/* ---------- ECG ---------- */
+const cv=$('ecg'),cx=cv.getContext('2d');let bpmNow=72,arr=false,raf=0,ys=new Array(800).fill(100),px=0,t0=0,last=0,beatStart=0,rr=833;
+function g(x,m,s){return Math.exp(-((x-m)**2)/(2*s*s))}
+function wave(p,k){return 100-k*(12*g(p,.18,.035)-10*g(p,.355,.008)+80*g(p,.375,.011)-18*g(p,.395,.010)+22*g(p,.62,.055))}
+function setBpm(b,a){bpmNow=b;arr=!!a;const[n,c]=a?['Arrhythmia','var(--bad)']:rhythm(b);$('rhy').textContent=n;$('rhy').style.color=c;$('live').textContent=a?'irregular':b}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));const p=+b.dataset.p;p?setBpm(p,false):setBpm(88,true)});
+function frame(ts){
+  raf=requestAnimationFrame(frame);if(!last)last=ts;const dt=ts-last;last=ts;
+  const pxPerMs=800/4000,adv=Math.max(1,Math.round(dt*pxPerMs));
+  const col=arr?'#ef4444':bpmNow>100?'#ef4444':bpmNow<60?'#3b82f6':'#10b981',k=bpmNow>100?1.2:bpmNow<60?.8:1;
+  for(let i=0;i<adv;i++){
+    px=(px+1)%800;t0+=1/pxPerMs;
+    if(t0-beatStart>=rr){beatStart=t0;rr=arr?400+Math.random()*900:60000/bpmNow}
+    const p=Math.min(1,(t0-beatStart)/rr);ys[px]=arr&&Math.random()<.15?100+(Math.random()-.5)*30:wave(p,k);
+  }
+  cx.clearRect(0,0,800,200);cx.strokeStyle='rgba(0,242,254,.08)';cx.lineWidth=1;
+  for(let x=0;x<800;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,200);cx.stroke()}
+  for(let y=0;y<200;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(800,y);cx.stroke()}
+  cx.strokeStyle=col;cx.lineWidth=2;cx.shadowColor=col;cx.shadowBlur=8;cx.beginPath();
+  let started=false;for(let x=0;x<800;x++){if(x>px&&x<px+24){started=false;continue}
+    if(!started){cx.moveTo(x,ys[x]);started=true}else cx.lineTo(x,ys[x])}
+  cx.stroke();cx.shadowBlur=0;
+}
+function startECG(){if(!raf){last=0;raf=requestAnimationFrame(frame)}}
+function stopECG(){cancelAnimationFrame(raf);raf=0}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopECG();else if(user)startECG()});
+
+/* ---------- boot ---------- */
+const s=store.get('pg_session',null);if(s&&s.email){user=s;enter()}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
